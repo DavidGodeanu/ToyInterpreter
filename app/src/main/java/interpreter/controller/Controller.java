@@ -1,12 +1,7 @@
 package interpreter.controller;
 
-import interpreter.exceptions.ADTException;
-import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.adt.IStack;
-import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 
 public class Controller {
@@ -18,16 +13,6 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
-        IStack<IStmt> stack = state.getExeStack();
-        if (stack.isEmpty()) {
-            throw new StatementException("Program state stack is empty");
-        }
-        IStmt crtStmt = stack.pop();
-        crtStmt.execute(state);
-        return state;
-    }
-
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
         repo.logPrgStateExec();
@@ -35,7 +20,7 @@ public class Controller {
             System.out.println(prg.toString());
         }
         while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
+            prg.oneStep();
             repo.logPrgStateExec();
             prg.getHeap().setContent(
                     GarbageCollector.safeGarbageCollector(

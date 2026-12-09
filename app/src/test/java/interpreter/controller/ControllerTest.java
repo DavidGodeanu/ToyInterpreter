@@ -47,16 +47,11 @@ class ControllerTest {
     }
 
     @Test
-    void testOneStepEmptyStackThrows() {
+    void testOneStepEmptyStackThrows() throws MyException {
         PrgState state = PrgState.of(new PrintStmt(new ValueExp(new IntValue(1))));
-        try {
-            state.getExeStack().pop();
-        } catch (ADTException ignored) { }
 
-        IRepository repo = new Repository(state, dir.resolve("log.txt").toString());
-        Controller ctrl = new Controller(repo, false);
-
-        var ex = assertThrows(StatementException.class, () -> ctrl.oneStep(state));
+        state.oneStep();
+        var ex = assertThrows(StatementException.class, state::oneStep);
         assertTrue(ex.getMessage().toLowerCase().contains("empty"));
     }
 
@@ -88,6 +83,7 @@ class ControllerTest {
     void logFileContainsTheFiveSectionsInOrder() throws Exception {
         runSilently(Examples.EX1);
         String log = Files.readString(dir.resolve("log.txt"));
+        assertTrue(log.startsWith("Id: "));
         int a = log.indexOf("ExeStack:");
         int b = log.indexOf("SymTable:");
         int c = log.indexOf("Out:");
