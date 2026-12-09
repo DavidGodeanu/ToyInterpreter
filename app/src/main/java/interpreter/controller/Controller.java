@@ -4,6 +4,8 @@ import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
 import interpreter.repository.IRepository;
 
+import java.util.List;
+
 public class Controller {
     private final IRepository repo;
     private final boolean displayFlag;
@@ -14,21 +16,22 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
-        repo.logPrgStateExec();
+        List<PrgState> prgList = repo.getPrgList();
+        PrgState prg = prgList.getFirst();
+        repo.logPrgStateExec(prg);
         if (displayFlag) {
             System.out.println(prg.toString());
         }
         while (!prg.getExeStack().isEmpty()) {
             prg.oneStep();
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
             prg.getHeap().setContent(
                     GarbageCollector.safeGarbageCollector(
                             GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
                             prg.getHeap().getContent()
                     )
             );
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
             if (displayFlag) {
                 System.out.println(prg.toString());
             }
