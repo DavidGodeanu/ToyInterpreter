@@ -3,9 +3,9 @@ package interpreter.model.stmt;
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
+import interpreter.model.PrgState;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
-import interpreter.model.PrgState;
 import interpreter.model.value.IValue;
 
 public record AssignStmt(String id, IExp iExp) implements IStmt {
@@ -15,7 +15,7 @@ public record AssignStmt(String id, IExp iExp) implements IStmt {
         if (!symTable.isDefined(id)) {
             throw new StatementException("Variable '" + id + "' is not declared.");
         }
-        IValue val = iExp.eval(symTable);
+        IValue val = iExp.eval(symTable, state.getHeap());
         IValue expectedType = symTable.lookup(id);
         if (!val.getType().equals(expectedType.getType())) {
             throw new StatementException("Type of expression and type of variable '" + id + "' do not match.");
