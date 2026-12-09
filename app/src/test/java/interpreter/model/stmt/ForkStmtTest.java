@@ -28,10 +28,13 @@ class ForkStmtTest {
         assertSame(parent.getOut(), child.getOut());
         assertSame(parent.getFileTable(), child.getFileTable());
         assertSame(parent.getHeap(), child.getHeap());
-        assertEquals(body, child.getExeStack().pop());
+        assertEquals(body, child.getExeStack().toList().getFirst());
 
+        child.oneStep();
+        assertEquals(new IntValue(9), child.getSymTable().lookup("x"));
+        assertEquals(new IntValue(7), parent.getSymTable().lookup("x"));
         parent.getSymTable().update("x", new IntValue(11));
-        assertEquals(new IntValue(7), child.getSymTable().lookup("x"));
+        assertEquals(new IntValue(9), child.getSymTable().lookup("x"));
         assertEquals("fork(" + body + ")", fork.toString());
     }
 }

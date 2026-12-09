@@ -13,6 +13,8 @@ import interpreter.model.exp.ValueExp;
 import interpreter.model.exp.VarExp;
 import interpreter.model.stmt.AssignStmt;
 import interpreter.model.stmt.CompStmt;
+import interpreter.model.stmt.ForkStmt;
+import interpreter.model.stmt.NopStmt;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.NewStmt;
 import interpreter.model.stmt.PrintStmt;
@@ -38,7 +40,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState runSilently(IStmt program) throws MyException {
+    private PrgState runSilently(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         IRepository repo = new Repository(state, dir.resolve("log.txt").toString());
         Controller ctrl = new Controller(repo, false);
@@ -227,5 +229,63 @@ class ControllerTest {
         );
         PrgState state = runSilently(program);
         assertEquals(List.of(new IntValue(1), new IntValue(0)), state.getOut().toList());
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyRunningStates() throws Exception {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState completed = PrgState.of(new NopStmt());
+        completed.getExeStack().pop();
+        Controller controller = new Controller(
+                new Repository(running, dir.resolve("remove_completed.log").toString()),
+                false
+        );
+
+        assertEquals(List.of(running), controller.removeCompletedPrg(List.of(running, completed)));
+    }
+
+    @Test
+    void garbageCollectorKeepsHeapLocationReachableOnlyFromChildThread() throws Exception {
+        PrgState mainState = PrgState.of(new NopStmt());
+        new VarDeclStmt("parentRef", new RefType(new IntType())).execute(mainState);
+        new NewStmt("parentRef", new ValueExp(new IntValue(10))).execute(mainState);
+
+        PrgState childState = new ForkStmt(new NopStmt()).execute(mainState).orElseThrow();
+        new VarDeclStmt("childRef", new RefType(new IntType())).execute(childState);
+        new NewStmt("childRef", new ValueExp(new IntValue(20))).execute(childState);
+        mainState.getSymTable().remove("parentRef");
+        childState.getSymTable().remove("parentRef");
+
+        Controller controller = new Controller(
+                new Repository(mainState, dir.resolve("gc_child_root.log").toString()),
+                false
+        );
+        controller.collectGarbage(List.of(mainState, childState));
+
+        assertFalse(mainState.getHeap().isDefined(1));
+        assertTrue(mainState.getHeap().isDefined(2));
+        assertFalse(mainState.getSymTable().isDefined("childRef"));
+        assertTrue(childState.getSymTable().isDefined("childRef"));
+    }
+
+    @Test
+    void example11RunsForkThreadsAndProducesTheExpectedResult() throws Exception {
+        PrgState mainState = PrgState.of(Examples.EX11);
+        IRepository repo = new Repository(mainState, dir.resolve("log11.txt").toString());
+
+        new Controller(repo, false).allStep();
+
+        assertEquals(
+                List.of(new IntValue(10), new IntValue(30), new IntValue(32), new IntValue(30)),
+                mainState.getOut().toList()
+        );
+        assertEquals(new IntValue(10), mainState.getSymTable().lookup("v"));
+        assertEquals(new IntValue(30), mainState.getHeap().get(1));
+
+        List<PrgState> lastRoundStates = repo.getPrgList();
+        assertEquals(1, lastRoundStates.size());
+        PrgState childState = lastRoundStates.getFirst();
+        assertNotEquals(mainState.getId(), childState.getId());
+        assertEquals(new IntValue(32), childState.getSymTable().lookup("v"));
     }
 }
