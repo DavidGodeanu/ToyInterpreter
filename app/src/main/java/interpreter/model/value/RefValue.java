@@ -11,6 +11,6 @@ public record RefValue(int address, IType locationType) implements IValue {
 
     @Override
     public String toString() {
-        return "(" + address + "," + locationType + ")";
+        return "(" + address + ", " + locationType + ")";
     }
 }
