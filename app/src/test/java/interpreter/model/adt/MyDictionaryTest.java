@@ -41,4 +41,17 @@ class MyDictionaryTest {
         dict.put("a", 1);
         assertEquals(1, dict.toMap().get("a"));
     }
+
+    @Test
+    void copyKeepsAnIndependentSnapshot() throws ADTException {
+        MyDictionary<String, Integer> original = new MyDictionary<>();
+        original.put("a", 1);
+        IDictionary<String, Integer> copy = original.copy();
+
+        original.update("a", 2);
+        copy.put("b", 3);
+
+        assertEquals(1, copy.lookup("a"));
+        assertFalse(original.isDefined("b"));
+    }
 }

@@ -16,7 +16,7 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public int allocate(IValue value) {
+    public synchronized int allocate(IValue value) {
         int address = freeLocation;
         freeLocation++;
         heap.put(address, value);
@@ -24,7 +24,7 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public IValue get(int address) throws ADTException {
+    public synchronized IValue get(int address) throws ADTException {
         if (!isDefined(address)) {
             throw new ADTException("Address " + address + " is not defined in the heap.");
         }
@@ -32,7 +32,7 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public void update(int address, IValue value) throws ADTException {
+    public synchronized void update(int address, IValue value) throws ADTException {
         if (!isDefined(address)) {
             throw new ADTException("Cannot update. Address " + address + " is not defined in the heap.");
         }
@@ -40,23 +40,23 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public boolean isDefined(int address) {
+    public synchronized boolean isDefined(int address) {
         return heap.containsKey(address);
     }
 
     @Override
-    public Map<Integer, IValue> getContent() {
+    public synchronized Map<Integer, IValue> getContent() {
         return Map.copyOf(heap);
     }
 
     @Override
-    public void setContent(Map<Integer, IValue> content) {
+    public synchronized void setContent(Map<Integer, IValue> content) {
         heap.clear();
         heap.putAll(content);
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return heap.toString();
     }
 }
