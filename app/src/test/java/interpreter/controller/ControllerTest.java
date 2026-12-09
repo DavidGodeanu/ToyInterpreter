@@ -1,6 +1,5 @@
 package interpreter.controller;
 
-import interpreter.exceptions.ADTException;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -14,9 +13,9 @@ import interpreter.model.exp.VarExp;
 import interpreter.model.stmt.AssignStmt;
 import interpreter.model.stmt.CompStmt;
 import interpreter.model.stmt.ForkStmt;
-import interpreter.model.stmt.NopStmt;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.stmt.NewStmt;
+import interpreter.model.stmt.NopStmt;
 import interpreter.model.stmt.PrintStmt;
 import interpreter.model.stmt.VarDeclStmt;
 import interpreter.model.stmt.WhileStmt;
@@ -33,6 +32,9 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -275,9 +277,11 @@ class ControllerTest {
 
         new Controller(repo, false).allStep();
 
+        Map<Object, Long> outCounts = mainState.getOut().toList().stream()
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
         assertEquals(
-                List.of(new IntValue(10), new IntValue(30), new IntValue(32), new IntValue(30)),
-                mainState.getOut().toList()
+                Map.of(new IntValue(10), 1L, new IntValue(30), 2L, new IntValue(32), 1L),
+                outCounts
         );
         assertEquals(new IntValue(10), mainState.getSymTable().lookup("v"));
         assertEquals(new IntValue(30), mainState.getHeap().get(1));

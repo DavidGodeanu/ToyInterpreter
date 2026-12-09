@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.BufferedReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,9 +45,9 @@ class FileStmtTest {
 
     @Test
     void openAddsFileAndCloseRemovesIt() throws MyException {
-        new OpenRFileStmt(file).execute(state);
+        assertEquals(Optional.empty(), new OpenRFileStmt(file).execute(state));
         assertTrue(state.getFileTable().isDefined((StringValue) file.e()));
-        new CloseRFileStmt(file).execute(state);
+        assertEquals(Optional.empty(), new CloseRFileStmt(file).execute(state));
         assertFalse(state.getFileTable().isDefined((StringValue) file.e()));
     }
 
@@ -66,11 +67,11 @@ class FileStmtTest {
     @Test
     void readGivesNumbersInOrderThenZeroAtEnd() throws MyException {
         new OpenRFileStmt(file).execute(state);
-        new ReadFileStmt(file, "x").execute(state);
+        assertEquals(Optional.empty(), new ReadFileStmt(file, "x").execute(state));
         assertEquals(new IntValue(7), state.getSymTable().lookup("x"));
-        new ReadFileStmt(file, "x").execute(state);
+        assertEquals(Optional.empty(), new ReadFileStmt(file, "x").execute(state));
         assertEquals(new IntValue(42), state.getSymTable().lookup("x"));
-        new ReadFileStmt(file, "x").execute(state);
+        assertEquals(Optional.empty(), new ReadFileStmt(file, "x").execute(state));
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
         new CloseRFileStmt(file).execute(state);
     }

@@ -16,6 +16,8 @@ import interpreter.model.value.RefValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class HeapAndWhileTest {
@@ -49,7 +51,7 @@ class HeapAndWhileTest {
     @Test
     void newStmtAllocatesAndUpdatesSymTable() throws MyException {
         new VarDeclStmt("v", new RefType(new IntType())).execute(state);
-        new NewStmt("v", new ValueExp(new IntValue(20))).execute(state);
+        assertEquals(Optional.empty(), new NewStmt("v", new ValueExp(new IntValue(20))).execute(state));
 
         assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("v"));
         assertEquals(new IntValue(20), state.getHeap().get(1));
@@ -91,7 +93,7 @@ class HeapAndWhileTest {
         new NewStmt("v", new ValueExp(new IntValue(20))).execute(state);
         assertThrows(StatementException.class, () -> new WriteHeapStmt("v", new ValueExp(new BoolValue(false))).execute(state));
 
-        new WriteHeapStmt("v", new ValueExp(new IntValue(30))).execute(state);
+        assertEquals(Optional.empty(), new WriteHeapStmt("v", new ValueExp(new IntValue(30))).execute(state));
         assertEquals(new IntValue(30), state.getHeap().get(1));
     }
 
@@ -101,13 +103,13 @@ class HeapAndWhileTest {
         IStmt body = new PrintStmt(new ValueExp(new IntValue(1)));
         WhileStmt trueWhile = new WhileStmt(new ValueExp(new BoolValue(true)), body);
 
-        trueWhile.execute(state);
+        assertEquals(Optional.empty(), trueWhile.execute(state));
         assertEquals(body, state.getExeStack().pop());
         assertEquals(trueWhile, state.getExeStack().pop());
         assertTrue(state.getExeStack().isEmpty());
 
         WhileStmt falseWhile = new WhileStmt(new ValueExp(new BoolValue(false)), body);
-        falseWhile.execute(state);
+        assertEquals(Optional.empty(), falseWhile.execute(state));
         assertTrue(state.getExeStack().isEmpty());
 
         WhileStmt invalidWhile = new WhileStmt(new ValueExp(new IntValue(5)), body);
