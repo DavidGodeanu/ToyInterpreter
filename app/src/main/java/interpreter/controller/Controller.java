@@ -18,13 +18,14 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public PrgState oneStep(PrgState state) throws MyException {
         IStack<IStmt> stack = state.getExeStack();
         if (stack.isEmpty()) {
             throw new StatementException("Program state stack is empty");
         }
         IStmt crtStmt = stack.pop();
-        return crtStmt.execute(state);
+        crtStmt.execute(state);
+        return state;
     }
 
     public void allStep() throws MyException {

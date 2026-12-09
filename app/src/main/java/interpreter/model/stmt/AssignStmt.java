@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -10,7 +12,7 @@ import interpreter.model.value.IValue;
 
 public record AssignStmt(String id, IExp iExp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException, ExpressionException, ADTException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         if (!symTable.isDefined(id)) {
             throw new StatementException("Variable '" + id + "' is not declared.");
@@ -21,7 +23,7 @@ public record AssignStmt(String id, IExp iExp) implements IStmt {
             throw new StatementException("Type of expression and type of variable '" + id + "' do not match.");
         }
         symTable.update(id, val);
-        return state;
+        return Optional.empty();
     }
 
     @Override

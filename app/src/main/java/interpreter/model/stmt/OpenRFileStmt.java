@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -14,7 +16,7 @@ import java.io.IOException;
 
 public record OpenRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException, ExpressionException, ADTException {
         if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName)) {
             throw new StatementException("openRFile: " + exp + " is not a string.");
         }
@@ -28,7 +30,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
         } catch (IOException e) {
             throw new StatementException("openRFile: cannot open " + fileName + ": " + e.getMessage());
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override

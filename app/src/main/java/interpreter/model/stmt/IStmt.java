@@ -1,10 +1,10 @@
 package interpreter.model.stmt;
 
-import interpreter.exceptions.ADTException;
-import interpreter.exceptions.ExpressionException;
-import interpreter.exceptions.StatementException;
+import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
 
+import java.util.Optional;
+
 public interface IStmt {
-    PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException;
+    Optional<PrgState> execute(PrgState state) throws MyException;
 }

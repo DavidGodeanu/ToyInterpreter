@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -11,7 +13,7 @@ import interpreter.model.value.IValue;
 
 public record IfStmt(IExp cond, IStmt thens, IStmt elses) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException, ExpressionException, ADTException {
         IValue val = cond.eval(state.getSymTable(), state.getHeap());
         if (!val.getType().equals(new BoolType())) {
             throw new StatementException("Condition is not a boolean.");
@@ -21,7 +23,7 @@ public record IfStmt(IExp cond, IStmt thens, IStmt elses) implements IStmt {
         } else {
             state.getExeStack().push(elses);
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override

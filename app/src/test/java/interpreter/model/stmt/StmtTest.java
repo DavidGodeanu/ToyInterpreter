@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import interpreter.exceptions.MyException;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -27,8 +29,7 @@ class StmtTest {
     }
 
     @Test
-    void testVarDeclStmt()
-            throws StatementException, ExpressionException, ADTException {
+    void testVarDeclStmt() throws MyException {
 
         IStmt decl = new VarDeclStmt("v", new IntType());
 
@@ -43,8 +44,7 @@ class StmtTest {
     }
 
     @Test
-    void testVarDeclThrowsIfAlreadyDeclared()
-            throws StatementException, ExpressionException, ADTException {
+    void testVarDeclThrowsIfAlreadyDeclared() throws MyException {
 
         IStmt decl = new VarDeclStmt("v", new IntType());
 
@@ -57,8 +57,7 @@ class StmtTest {
     }
 
     @Test
-    void testAssignStmt()
-            throws StatementException, ExpressionException, ADTException {
+    void testAssignStmt() throws MyException {
 
         new VarDeclStmt("v", new IntType()).execute(state);
 
@@ -107,8 +106,7 @@ class StmtTest {
     }
 
     @Test
-    void testPrintStmt()
-            throws StatementException, ExpressionException, ADTException {
+    void testPrintStmt() throws MyException {
 
         IStmt print = new PrintStmt(
                 new ValueExp(new IntValue(10))
@@ -120,8 +118,7 @@ class StmtTest {
     }
 
     @Test
-    void testCompStmt()
-            throws StatementException, ExpressionException, ADTException {
+    void testCompStmt() throws MyException {
 
         IStmt first = new VarDeclStmt("a", new IntType());
 
@@ -138,8 +135,7 @@ class StmtTest {
     }
 
     @Test
-    void testIfStmtTrueBranch()
-            throws StatementException, ExpressionException, ADTException {
+    void testIfStmtTrueBranch() throws MyException {
 
         IStmt ifStmt = new IfStmt(
                 new ValueExp(new BoolValue(true)),
@@ -166,8 +162,7 @@ class StmtTest {
     }
 
     @Test
-    void testIfStmtFalseBranch()
-            throws StatementException, ExpressionException, ADTException {
+    void testIfStmtFalseBranch() throws MyException {
 
         IStmt ifStmt = new IfStmt(
                 new ValueExp(new BoolValue(false)),
@@ -223,9 +218,9 @@ class StmtTest {
         String symTableBefore = state.getSymTable().toString();
         String outBefore = state.getOut().toString();
 
-        PrgState result = nop.execute(state);
+        var result = nop.execute(state);
 
-        assertSame(state, result);
+        assertEquals(java.util.Optional.empty(), result);
 
         assertEquals(
                 stackBefore,

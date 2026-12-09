@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -10,7 +12,7 @@ import interpreter.model.value.IValue;
 
 public record WhileStmt(IExp cond, IStmt body) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException, ExpressionException, ADTException {
         IValue val = cond.eval(state.getSymTable(), state.getHeap());
         if (!(val instanceof BoolValue(boolean isTrue))) {
             throw new StatementException("while: condition " + cond + " is not a boolean");
@@ -19,7 +21,7 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
             state.getExeStack().push(this);
             state.getExeStack().push(body);
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override

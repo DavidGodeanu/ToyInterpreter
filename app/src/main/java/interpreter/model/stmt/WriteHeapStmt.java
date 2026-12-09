@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -11,7 +13,7 @@ import interpreter.model.value.RefValue;
 import interpreter.model.adt.IHeap;
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException, ExpressionException, ADTException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IHeap heap = state.getHeap();
         if (!symTable.isDefined(varName)) {
@@ -29,7 +31,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
                     + ", expected " + ref.locationType());
         }
         heap.update(ref.address(), value);
-        return state;
+        return Optional.empty();
     }
 
     @Override

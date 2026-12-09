@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.ADTException;
 import interpreter.exceptions.ExpressionException;
 import interpreter.exceptions.StatementException;
@@ -10,13 +12,13 @@ import interpreter.model.value.IValue;
 
 public record VarDeclStmt(String name, IType type) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws StatementException, ExpressionException, ADTException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException, ExpressionException, ADTException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         if (symTable.isDefined(name)) {
             throw new StatementException("Variable '" + name + "' is already declared.");
         }
         symTable.put(name, type.defaultValue());
-        return state;
+        return Optional.empty();
     }
 
     @Override
